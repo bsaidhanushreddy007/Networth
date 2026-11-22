@@ -490,12 +490,14 @@ input, select, textarea{outline:none;}
   pointer-events:none;
 }
 .toast{
-  background:rgba(28,31,40,0.96); border:1px solid var(--border-strong);
-  color:var(--text); padding:11px 18px; border-radius:30px; font-size:13.5px;
-  font-weight:600; box-shadow:0 10px 30px -10px rgba(0,0,0,0.6);
+  background:rgba(255,255,255,.96); border:1px solid rgba(116,99,170,.24);
+  color:#30294a; padding:11px 18px; border-radius:18px; font-size:13.5px;
+  font-weight:650; box-shadow:0 12px 34px rgba(47,38,76,.20);
+  backdrop-filter:blur(22px) saturate(160%); -webkit-backdrop-filter:blur(22px) saturate(160%);
+  max-width:min( calc(100vw - 32px), 440px); text-align:center;
   animation:toastIn .25s ease, toastOut .25s ease 2.1s forwards;
 }
-.toast.error{ border-color:rgba(226,99,91,0.5); color:var(--coral-light); }
+.toast.error{ border-color:rgba(205,75,83,.35); color:#a52f43; background:rgba(255,246,247,.97); }
 @keyframes toastIn{ from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);} }
 @keyframes toastOut{ from{opacity:1;} to{opacity:0; transform:translateY(-6px);} }
 
@@ -520,6 +522,21 @@ input,select,textarea{background:rgba(255,255,255,.78)!important;color:var(--tex
 #restore-file{display:none}.backup-preview{font-size:13px;background:#f0eef7;padding:12px;border-radius:12px;white-space:pre-line}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
+/* Settings, security and theme preferences */
+:root{--accent:#8875d9;--accent-soft:rgba(136,117,217,.15)}
+body.theme-dark{--bg:#171622;--bg-soft:#211f30;--panel:rgba(42,39,59,.82);--panel-2:rgba(49,45,68,.92);--text:#f2efff;--text-dim:#c0bad5;--text-faint:#938ba9;--border:rgba(215,207,255,.14);--border-strong:rgba(215,207,255,.23);background:radial-gradient(ellipse at 12% 0%,#373052 0,transparent 42%),radial-gradient(ellipse at 95% 22%,#1c4140 0,transparent 38%),#171622;color:var(--text)}
+body.theme-dark .app-header{background:rgba(30,28,43,.78)}body.theme-dark .card,body.theme-dark .kpi-card,body.theme-dark .bottom-nav,body.theme-dark .tx-overlay,body.theme-dark .modal-card,body.theme-dark .form-card{background:rgba(42,39,59,.78)!important;border-color:rgba(255,255,255,.12)!important}
+body.theme-dark input,body.theme-dark select,body.theme-dark textarea{background:rgba(35,32,51,.9)!important;color:var(--text)!important}
+.settings-overlay,.lock-overlay{position:fixed;inset:0;z-index:12000;display:none;align-items:flex-end;justify-content:center;padding:12px;background:rgba(34,28,54,.32);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.settings-overlay.open,.lock-overlay.open{display:flex}.settings-sheet{width:min(100%,560px);max-height:92vh;overflow:auto;border-radius:26px;padding:20px;background:rgba(250,249,255,.97);color:#29263b;border:1px solid rgba(255,255,255,.95);box-shadow:0 24px 80px rgba(35,27,62,.28)}
+body.theme-dark .settings-sheet,.lock-overlay .settings-sheet{background:rgba(35,32,51,.98);color:#f2efff;border-color:rgba(255,255,255,.15)}
+.settings-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.settings-top h2{font-size:21px;margin:0}.settings-close{border:0;background:rgba(128,112,180,.12);border-radius:12px;width:38px;height:38px;font-size:22px;color:inherit}
+.settings-group{padding:14px 0;border-top:1px solid rgba(120,110,150,.16)}.settings-group h3{font-size:14px;margin:0 0 10px}.settings-group p{font-size:12px;line-height:1.5;color:#777188;margin:6px 0 10px}body.theme-dark .settings-group p{color:#b7b0cb}
+.settings-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:8px 0;font-size:13px}.settings-row select,.settings-row input{max-width:55%;border:1px solid rgba(120,110,150,.22);border-radius:10px;padding:9px;background:#fff;color:#29263b}.settings-btn{border:0;border-radius:12px;padding:10px 13px;background:#e8e1ff;color:#4b3d80;font-weight:700}.settings-btn.danger{background:#ffe7e9;color:#a52f43}.settings-note{font-size:11px!important;color:#938ba9!important}.settings-input{width:100%;max-width:none!important;margin:6px 0;padding:12px!important;border-radius:12px!important}
+.lock-overlay{z-index:20000;align-items:center}.lock-overlay .settings-sheet{max-width:380px;text-align:center}.lock-logo{width:76px;height:76px;object-fit:cover;border-radius:22px;box-shadow:0 8px 24px rgba(90,70,150,.2);margin:4px auto 12px}.lock-overlay input{width:100%;padding:13px;border:1px solid rgba(120,110,150,.25);border-radius:12px;margin:12px 0;background:white;color:#29263b;font-size:20px;text-align:center;letter-spacing:.25em}
+body.privacy-on .privacy-sensitive{filter:blur(8px);user-select:none}
+
+
 </style>
 </head>
 <body>
@@ -531,7 +548,7 @@ input,select,textarea{background:rgba(255,255,255,.78)!important;color:var(--tex
     <div class="eyebrow" id="header-eyebrow">Private Ledger</div>
     <h1 id="header-title">Dashboard</h1>
   </div>
-  <div class="header-actions"><button class="tx-button backup-open" onclick="openBackupPanel()" aria-label="Backup and restore">↥</button>
+  <div class="header-actions"><button class="tx-button" onclick="openSettings()" aria-label="Settings" title="Settings">⚙</button><button class="tx-button backup-open" onclick="openBackupPanel()" aria-label="Backup and restore">↥</button>
   <button class="tx-button" id="tx-button" onclick="openTransactionsForCurrentPage()" aria-label="Transactions"><span class="tx-icon">🧾</span></button></div>
 </div>
 
@@ -814,6 +831,7 @@ const DEFAULT_MODE = {
    NUMBER FORMATTING (Indian system)
    ============================================================ */
 function formatINR(num){
+  if(window.__privacyMode) return '₹ ••••••';
   const n = Number(num) || 0;
   const sign = n < 0 ? '−' : '';
   const abs = Math.abs(n);
@@ -824,6 +842,7 @@ function formatINR(num){
 }
 
 function formatFull(num){
+  if(window.__privacyMode) return '₹ ••••••';
   const n = Number(num) || 0;
   const sign = n < 0 ? '−' : '';
   return sign + '₹' + Math.abs(n).toLocaleString('en-IN');
@@ -1719,7 +1738,7 @@ function openBackupPanel(){
 }
 function closeBackupPanel(){const p=document.getElementById('backup-panel');if(p)p.classList.remove('open')}
 function downloadBackup(obj,name){const blob=new Blob([JSON.stringify(obj,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)}
-function exportNetWorthBackup(){downloadBackup({format:'networth-tracker-backup',backupVersion:1,appVersion:'2.0.0',exportedAt:new Date().toISOString(),data:JSON.parse(JSON.stringify(data))},'networth-backup-'+new Date().toISOString().slice(0,10)+'.json');showToast('Backup exported')}
+function exportNetWorthBackup(){downloadBackup({format:'networth-tracker-backup',backupVersion:2,appVersion:'2.1.0',exportedAt:new Date().toISOString(),data:JSON.parse(JSON.stringify(data)),settings:JSON.parse(JSON.stringify(appSettings))},'networth-backup-'+new Date().toISOString().slice(0,10)+'.json');showToast('Backup exported')}
 function handleBackupFile(e){
  const file=e.target.files&&e.target.files[0];if(!file)return;const reader=new FileReader();
  reader.onload=()=>{try{
@@ -1727,21 +1746,65 @@ function handleBackupFile(e){
   if(!candidate||typeof candidate!=='object'||keys.some(k=>!Array.isArray(candidate[k])))throw Error('Required tracker data is missing.');
   const preview=document.getElementById('backup-preview');preview.textContent='Validated backup\n'+(parsed.exportedAt?'Exported: '+parsed.exportedAt+'\n':'')+`Assets: ${candidate.assets.length}\nLiabilities: ${candidate.liabilities.length}\nUnaccounted income: ${candidate.unaccounted.length}\nTransactions: ${candidate.transactions.length}`;
   let btn=document.getElementById('confirm-restore');if(btn)btn.remove();btn=document.createElement('button');btn.id='confirm-restore';btn.className='restore-btn';btn.textContent='Confirm restore';btn.style.marginTop='12px';preview.after(btn);
-  btn.onclick=()=>{if(!confirm('Replace all current tracker data with this backup?'))return;try{localStorage.setItem(STORAGE_KEY+'_pre_restore_'+Date.now(),JSON.stringify({createdAt:new Date().toISOString(),data:data}));data=JSON.parse(JSON.stringify(candidate));persist();renderAssets();renderLiabilities();renderDashboard();renderUnaccounted();closeBackupPanel();showToast('Backup restored')}catch(err){showToast('Restore failed: '+err.message,true)}};
+  btn.onclick=()=>{if(!confirm('Replace all current tracker data with this backup?'))return;try{localStorage.setItem(STORAGE_KEY+'_pre_restore_'+Date.now(),JSON.stringify({createdAt:new Date().toISOString(),data:data,settings:appSettings}));data=JSON.parse(JSON.stringify(candidate));if(parsed&&parsed.settings&&typeof parsed.settings==='object'){appSettings={...defaultSettings,...parsed.settings};saveSettings()}persist();renderAssets();renderLiabilities();renderDashboard();renderUnaccounted();closeBackupPanel();showToast('Backup restored')}catch(err){showToast('Restore failed: '+err.message,true)}};
  }catch(err){document.getElementById('backup-preview').textContent='Invalid backup: '+err.message;showToast('Invalid backup file',true)}};
  reader.onerror=()=>showToast('Could not read backup file',true);reader.readAsText(file);e.target.value='';
 }
 
 
+
+/* ============================================================
+   SETTINGS + LOCAL ACCESS GATE
+   Preferences are deliberately stored separately from financial data.
+   PIN gate is a casual-access deterrent, not encryption of localStorage.
+   ============================================================ */
+const SETTINGS_KEY='networth_tracker_settings_v1';
+const defaultSettings={theme:'light',accent:'purple',privacy:false,pinSalt:'',pinHash:'',autoLock:'5',biometric:false,credentialId:''};
+let appSettings=loadSettings();let lockTimer=null;window.__privacyMode=!!appSettings.privacy;
+function loadSettings(){try{return {...defaultSettings,...JSON.parse(localStorage.getItem(SETTINGS_KEY)||'{}')}}catch(e){return {...defaultSettings}}}
+function saveSettings(){localStorage.setItem(SETTINGS_KEY,JSON.stringify(appSettings));applySettings()}
+function applySettings(){
+ document.body.classList.toggle('theme-dark',appSettings.theme==='dark'||(appSettings.theme==='system'&&matchMedia('(prefers-color-scheme: dark)').matches));
+ const accents={purple:'#8875d9',blue:'#548fc9',mint:'#3aab91',rose:'#cf7e9b'};document.documentElement.style.setProperty('--accent',accents[appSettings.accent]||accents.purple);
+ window.__privacyMode=!!appSettings.privacy;document.body.classList.toggle('privacy-on',window.__privacyMode);
+ if(document.getElementById('settings-privacy-toggle'))document.getElementById('settings-privacy-toggle').checked=!!appSettings.privacy;
+ renderDashboard();renderAssets();renderLiabilities();if(typeof renderUnaccounted==='function')renderUnaccounted();
+}
+function settingsMarkup(){return `<div class="settings-overlay" id="settings-overlay" onclick="if(event.target===this)closeSettings()"><section class="settings-sheet" role="dialog" aria-modal="true"><div class="settings-top"><h2>Settings</h2><button class="settings-close" onclick="closeSettings()" aria-label="Close">×</button></div>
+<div class="settings-group"><h3>Appearance</h3><div class="settings-row"><span>Theme</span><select id="setting-theme" onchange="appSettings.theme=this.value;saveSettings()"><option value="light">Light</option><option value="dark">Dark</option><option value="system">System default</option></select></div><div class="settings-row"><span>Accent colour</span><select id="setting-accent" onchange="appSettings.accent=this.value;saveSettings()"><option value="purple">Lavender</option><option value="blue">Sky blue</option><option value="mint">Mint</option><option value="rose">Rose</option></select></div></div>
+<div class="settings-group"><h3>Security & privacy</h3><div class="settings-row"><span>Hide financial balances</span><input type="checkbox" id="settings-privacy-toggle" onchange="appSettings.privacy=this.checked;saveSettings()"></div><div class="settings-row"><span>Automatic lock</span><select id="setting-autolock" onchange="appSettings.autoLock=this.value;saveSettings()"><option value="0">Off</option><option value="1">1 minute</option><option value="5">5 minutes</option><option value="15">15 minutes</option></select></div><div class="settings-row"><span>PIN protection</span><button class="settings-btn" onclick="openPinSetup()">${appSettings.pinHash?'Change PIN':'Set up PIN'}</button></div><div class="settings-row"><span>Biometric unlock</span><button class="settings-btn" onclick="toggleBiometric()">${appSettings.biometric?'Disable':'Set up'}</button></div><p class="settings-note">PIN and biometric access controls help prevent casual viewing. They do not encrypt financial records stored in this browser. Biometric availability depends on browser and device support.</p><button class="settings-btn" onclick="lockApp()">Lock app now</button></div>
+<div class="settings-group"><h3>Dashboard</h3><p>Dashboard layout is fixed to preserve a consistent overview.</p></div>
+<div class="settings-group"><h3>Data management</h3><div class="settings-row"><span>Backup & restore</span><button class="settings-btn" onclick="closeSettings();openBackupPanel()">Open backup</button></div><p>Financial records remain in this browser. Keep an exported backup somewhere safe.</p><button class="settings-btn danger" onclick="resetTrackerData()">Reset all tracker data</button></div>
+<div class="settings-group"><h3>About</h3><div class="settings-row"><span>Net Worth Tracker</span><strong>2.1.0</strong></div><p>Private, offline-first personal finance tracker. Data is stored locally in your browser.</p></div></section></div>`}
+function ensureSettingsUI(){if(!document.getElementById('settings-overlay')){document.body.insertAdjacentHTML('beforeend',settingsMarkup());document.getElementById('setting-theme').value=appSettings.theme;document.getElementById('setting-accent').value=appSettings.accent;document.getElementById('setting-autolock').value=appSettings.autoLock;document.getElementById('settings-privacy-toggle').checked=!!appSettings.privacy}}
+function openSettings(){ensureSettingsUI();if(!document.getElementById('settings-overlay').classList.contains('open'))history.pushState({networthView:'settings'},'','#settings');document.getElementById('settings-overlay').classList.add('open')}
+function closeSettings(fromPop){const e=document.getElementById('settings-overlay');if(e&&e.classList.contains('open')){e.classList.remove('open');if(!fromPop&&history.state&&history.state.networthView==='settings')history.back()}}
+function bytesToB64(bytes){return btoa(String.fromCharCode(...new Uint8Array(bytes)))}
+async function hashPin(pin,salt){const enc=new TextEncoder();const key=await crypto.subtle.importKey('raw',enc.encode(pin),'PBKDF2',false,['deriveBits']);const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:Uint8Array.from(atob(salt),c=>c.charCodeAt(0)),iterations:150000,hash:'SHA-256'},key,256);return bytesToB64(bits)}
+function openPinSetup(){closeSettings();const old=!!appSettings.pinHash;const pin=prompt(old?'Enter your current PIN first.':'Create a 6-digit PIN.');if(pin===null)return;if(old){verifyPin(pin).then(ok=>{if(!ok){showToast('Incorrect current PIN',true);return; }finishPinSetup()})}else finishPinValue(pin)}
+function finishPinSetup(){const pin=prompt('Enter a new 6-digit PIN.');if(pin!==null)finishPinValue(pin)}
+async function finishPinValue(pin){if(!/^\d{6}$/.test(pin)){showToast('PIN must contain exactly 6 digits',true);return}const confirmPin=prompt('Confirm your 6-digit PIN.');if(confirmPin!==pin){showToast('PINs did not match',true);return}const salt=bytesToB64(crypto.getRandomValues(new Uint8Array(16)));appSettings.pinSalt=salt;appSettings.pinHash=await hashPin(pin,salt);saveSettings();showToast('PIN protection enabled')}
+async function verifyPin(pin){try{return await hashPin(pin,appSettings.pinSalt)===appSettings.pinHash}catch(e){return false}}
+function createLockUI(){if(document.getElementById('app-lock-overlay'))return;document.body.insertAdjacentHTML('beforeend',`<div class="lock-overlay" id="app-lock-overlay"><section class="settings-sheet"><img class="lock-logo" src="icon-192.png" alt="Net Worth Tracker"><h2>App locked</h2><p>Enter your 6-digit PIN to continue.</p><input id="unlock-pin" inputmode="numeric" maxlength="6" type="password" autocomplete="off" placeholder="••••••"><button class="settings-btn" style="width:100%" onclick="unlockApp()">Unlock with PIN</button><button class="settings-btn" id="biometric-unlock-btn" style="width:100%;margin-top:8px;display:none" onclick="unlockBiometric()">Use biometrics</button><p class="settings-note">If you have forgotten your PIN, your locally stored data is not encrypted. Use the browser's site-data controls only if you accept that this may permanently erase it.</p></section></div>`)}
+function lockApp(){if(!appSettings.pinHash){showToast('Set up a PIN first',true);return}createLockUI();document.getElementById('app-lock-overlay').classList.add('open');document.getElementById('unlock-pin').value='';const bio=document.getElementById('biometric-unlock-btn');if(bio)bio.style.display=appSettings.biometric?'block':'none';}
+async function unlockApp(){const pin=document.getElementById('unlock-pin').value;if(await verifyPin(pin)){document.getElementById('app-lock-overlay').classList.remove('open');resetLockTimer()}else showToast('Incorrect PIN',true)}
+async function unlockBiometric(){try{if(!appSettings.credentialId)throw Error('No biometric credential is registered.');const raw=Uint8Array.from(atob(appSettings.credentialId),c=>c.charCodeAt(0));const challenge=crypto.getRandomValues(new Uint8Array(32));const assertion=await navigator.credentials.get({publicKey:{challenge,allowCredentials:[{type:'public-key',id:raw}],userVerification:'required',timeout:60000}});if(!assertion)throw Error('Biometric verification was cancelled.');document.getElementById('app-lock-overlay').classList.remove('open');resetLockTimer()}catch(e){showToast(e.message||'Biometric verification failed',true)}}
+function resetLockTimer(){if(lockTimer)clearTimeout(lockTimer);if(appSettings.pinHash&&Number(appSettings.autoLock)>0)lockTimer=setTimeout(lockApp,Number(appSettings.autoLock)*60000)}
+async function toggleBiometric(){if(!appSettings.pinHash){showToast('Set up a PIN before enabling biometrics',true);return}if(appSettings.biometric){appSettings.biometric=false;appSettings.credentialId='';saveSettings();showToast('Biometric option disabled');return}try{if(!window.PublicKeyCredential||!navigator.credentials)throw Error('This browser does not support WebAuthn biometrics.');const available=await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();if(!available)throw Error('No supported platform authenticator was found.');const challenge=crypto.getRandomValues(new Uint8Array(32));const userId=crypto.getRandomValues(new Uint8Array(16));const cred=await navigator.credentials.create({publicKey:{challenge,rp:{name:'Net Worth Tracker'},user:{id:userId,name:'networth-user',displayName:'Net Worth Tracker'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'},timeout:60000,attestation:'none'}});if(!cred)throw Error('Biometric registration was cancelled.');appSettings.credentialId=bytesToB64(cred.rawId);appSettings.biometric=true;saveSettings();showToast('Biometric unlock registered on this device')}catch(e){showToast(e.message||'Biometric setup failed',true)}}
+function resetTrackerData(){if(!confirm('This permanently deletes assets, liabilities, transactions and unaccounted income from this browser. Export a backup first. Continue?'))return;if(!confirm('Final confirmation: delete all tracker data?'))return;localStorage.removeItem(STORAGE_KEY);data={assets:[],liabilities:[],unaccounted:[],transactions:[]};persist();renderAssets();renderLiabilities();renderDashboard();renderUnaccounted();closeSettings();showToast('Tracker data reset')}
+function activityLockEvents(){['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,resetLockTimer,{passive:true}));document.addEventListener('visibilitychange',()=>{if(document.hidden&&appSettings.pinHash&&appSettings.autoLock==='0')return;if(document.hidden&&appSettings.pinHash)lockApp()});resetLockTimer()}
+applySettings();activityLockEvents();if(appSettings.pinHash)lockApp();
+
 window.addEventListener('popstate',()=>{
  window.__handlingAppPop=true;
- const tx=document.getElementById('tx-overlay'),modal=document.getElementById('modal-overlay');
- if(tx&&tx.classList.contains('open'))closeTransactions(true);
+ const tx=document.getElementById('tx-overlay'),modal=document.getElementById('modal-overlay'),settings=document.getElementById('settings-overlay');
+ if(settings&&settings.classList.contains('open'))closeSettings(true);
+ else if(tx&&tx.classList.contains('open'))closeTransactions(true);
  else if(modal&&modal.classList.contains('open'))closeModal(true);
  else {const page=(location.hash||'').slice(1);goToPageIndex(pageOrder.includes(page)?pageOrder.indexOf(page):1)}
  window.__handlingAppPop=false;
 });
-window.addEventListener('keydown',e=>{if(e.key==='Escape'){const p=document.getElementById('backup-panel');if(p&&p.classList.contains('open'))closeBackupPanel();else if(document.getElementById('tx-overlay').classList.contains('open'))closeTransactions();else if(document.getElementById('modal-overlay').classList.contains('open'))closeModal()}});
+window.addEventListener('keydown',e=>{if(e.key==='Escape'){const st=document.getElementById('settings-overlay');if(st&&st.classList.contains('open')){closeSettings();return}const p=document.getElementById('backup-panel');if(p&&p.classList.contains('open'))closeBackupPanel();else if(document.getElementById('tx-overlay').classList.contains('open'))closeTransactions();else if(document.getElementById('modal-overlay').classList.contains('open'))closeModal()}});
 
 /* ============================================================
    INIT

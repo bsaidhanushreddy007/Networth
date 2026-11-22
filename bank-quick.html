@@ -107,6 +107,12 @@ h1{ font-size:21px; margin:0 0 22px; font-weight:650; letter-spacing:-0.01em; }
 .toast.error{ border-color:rgba(226,99,91,0.5); color:var(--coral-light); }
 @keyframes toastIn{ from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);} }
 @keyframes toastOut{ from{opacity:1;} to{opacity:0; transform:translateY(-6px);} }
+
+.toast{background:rgba(255,255,255,.96)!important;color:#30294a!important;border:1px solid rgba(116,99,170,.24)!important;box-shadow:0 12px 34px rgba(47,38,76,.20)!important;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}.toast.error{background:#fff6f7!important;color:#a52f43!important}
+body.theme-dark{--bg:#171622;--panel:#29263b;--panel-2:#343047;--text:#f2efff;--text-dim:#c0bad5;--text-faint:#938ba9;background:#171622;color:var(--text)}
+body.privacy-on .amount,.body.privacy-on .item-amount{filter:blur(8px)}
+.lock-overlay{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(34,28,54,.55);backdrop-filter:blur(14px)}.lock-overlay.open{display:flex}.lock-card{width:min(100%,360px);padding:24px;border-radius:24px;background:#faf9ff;color:#29263b;text-align:center;box-shadow:0 20px 70px rgba(0,0,0,.25)}.lock-card img{width:76px;height:76px;border-radius:22px}.lock-card input{width:100%;padding:13px;margin:12px 0;border-radius:12px;border:1px solid #ddd}.lock-card button{width:100%;padding:12px;border:0;border-radius:12px;background:#e8e1ff;color:#4b3d80;font-weight:700}
+
 </style>
 </head>
 <body>
@@ -164,6 +170,7 @@ function addTransaction(record){
 }
 
 function formatINR(num){
+  if(window.__privacyMode) return '₹ ••••••';
   const n = Number(num) || 0;
   const sign = n < 0 ? '−' : '';
   const abs = Math.abs(n);
@@ -173,6 +180,7 @@ function formatINR(num){
   return sign + '₹' + abs.toLocaleString('en-IN');
 }
 function formatFull(num){
+  if(window.__privacyMode) return '₹ ••••••';
   const n = Number(num) || 0;
   return (n < 0 ? '−' : '') + '₹' + Math.abs(n).toLocaleString('en-IN');
 }
@@ -370,6 +378,18 @@ function saveEdit(item){
 
   render();
 }
+
+
+// Shared local access gate and appearance/privacy preferences from the main tracker.
+(function(){
+ const K='networth_tracker_settings_v1';let s={};try{s=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
+ document.body.classList.toggle('theme-dark',s.theme==='dark'||(s.theme==='system'&&matchMedia('(prefers-color-scheme: dark)').matches));window.__privacyMode=!!s.privacy;
+ if(!s.pinHash)return;
+ const wrap=document.createElement('div');wrap.className='lock-overlay open';wrap.innerHTML='<section class="lock-card"><img src="icon-192.png" alt="Net Worth Tracker"><h2>App locked</h2><p>Enter your 6-digit PIN to continue.</p><input id="bank-unlock-pin" type="password" inputmode="numeric" maxlength="6" placeholder="••••••"><button id="bank-unlock-btn">Unlock with PIN</button><button id="bank-bio-btn" style="display:'+(s.biometric?'block':'none')+';margin-top:8px">Use biometrics</button></section>';document.body.appendChild(wrap);
+ async function unlock(){try{const pin=document.getElementById('bank-unlock-pin').value;const enc=new TextEncoder();const key=await crypto.subtle.importKey('raw',enc.encode(pin),'PBKDF2',false,['deriveBits']);const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:Uint8Array.from(atob(s.pinSalt),c=>c.charCodeAt(0)),iterations:150000,hash:'SHA-256'},key,256);const hash=btoa(String.fromCharCode(...new Uint8Array(bits)));if(hash===s.pinHash)wrap.remove();else alert('Incorrect PIN');}catch(e){alert('Could not verify PIN in this browser.')}}
+ document.getElementById('bank-unlock-btn').addEventListener('click',unlock);document.getElementById('bank-unlock-pin').addEventListener('keydown',e=>{if(e.key==='Enter')unlock()});document.getElementById('bank-bio-btn').addEventListener('click',async()=>{try{const raw=Uint8Array.from(atob(s.credentialId),c=>c.charCodeAt(0));const challenge=crypto.getRandomValues(new Uint8Array(32));const assertion=await navigator.credentials.get({publicKey:{challenge,allowCredentials:[{type:'public-key',id:raw}],userVerification:'required',timeout:60000}});if(assertion)wrap.remove()}catch(e){alert('Biometric verification failed or was cancelled.')}});
+if(Number(s.autoLock)>0){let timer;const reset=()=>{clearTimeout(timer);timer=setTimeout(()=>{if(!document.querySelector('.lock-overlay')){wrapLockAgain()}},Number(s.autoLock)*60000)};function wrapLockAgain(){const n=document.createElement('div');n.className='lock-overlay open';n.innerHTML='<section class="lock-card"><img src="icon-192.png"><h2>App locked</h2><p>Enter your PIN in the main tracker to unlock this quick page.</p><button onclick="location.reload()">Reload and unlock</button></section>';document.body.appendChild(n)}['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,reset,{passive:true}));document.addEventListener('visibilitychange',()=>{if(document.hidden&&!document.querySelector('.lock-overlay'))wrapLockAgain()});reset()}
+})();
 
 render();
 </script>

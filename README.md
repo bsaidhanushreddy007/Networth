@@ -1,15 +1,15 @@
-# Net Worth Tracker
+# Net Worth Tracker 2.1
 
-Offline-first personal net worth tracker. Upload all files in this folder to the repository root.
+Updated offline-first Net Worth Tracker with a soft Liquid Glass interface, The Vault app icon, Settings, appearance preferences, privacy masking, PIN access gate, backup/restore, and improved readable notifications.
 
-## Safe update
-1. Open the current app and export a JSON backup using the ↥ button before replacing files.
-2. Replace the project files in your GitHub Pages repository root. Keep the existing site URL.
-3. Existing browser data remains in local storage on the same origin. The Bank Quick Update page continues sharing the existing storage key.
-4. If an installed PWA still shows the old version, close it fully and reopen after the service worker updates.
+## Deploy
+Upload all files in this folder to the repository root, replacing the existing files, then commit. Keep the repository root structure unchanged.
 
-## Data and privacy
-Data is stored locally in the browser under `networth_tracker_data_v1`. No cloud sync is used. Restore replaces the current dataset after confirmation and stores a pre-restore safety copy in this browser.
+## Data compatibility
+The existing financial data key `networth_tracker_data_v1` is preserved. Settings use a separate key, `networth_tracker_settings_v1`, and are included in version 2 JSON backups. Bank Quick Update continues to use the same financial data key and now reads the shared appearance/privacy settings and PIN gate.
 
-## Files
-`index.html` main tracker; `bank-quick.html` Bank Quick Update; `manifest*.json` PWA manifests; `sw.js` offline cache; `icon-192.png` and `icon-512.png` app icons.
+## Security note
+The PIN gate is a local access deterrent, not encryption. Financial data remains in browser localStorage and can be accessed by someone with developer tools or direct browser storage access. Biometric registration is available only on supported HTTPS browsers/devices. The biometric setting is a device capability setup, not a replacement for the PIN fallback.
+
+## Backup
+Export a JSON backup before deployment or restoring data. Restore replaces the current tracker dataset after confirmation and saves a pre-restore safety copy in localStorage.
