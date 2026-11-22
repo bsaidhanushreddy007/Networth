@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
 <title>Net Worth Tracker</title>
 
-<meta name="theme-color" content="#12141a">
+<meta name="theme-color" content="#f3f1fa">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -500,6 +500,26 @@ input, select, textarea{outline:none;}
 @keyframes toastOut{ from{opacity:1;} to{opacity:0; transform:translateY(-6px);} }
 
 ::selection{ background:rgba(139,124,246,0.35); }
+
+:root{--bg:#f3f1fa;--bg-soft:#f8f7fc;--panel:rgba(255,255,255,.72);--panel-2:rgba(255,255,255,.86);--border:rgba(115,104,157,.15);--border-strong:rgba(115,104,157,.24);--text:#29263b;--text-dim:#716d83;--text-faint:#9994aa;--emerald:#269c7d;--emerald-light:#56c9a8;--gold:#bd8d38;--gold-light:#e7bd72;--violet:#8875d9;--violet-light:#b4a5f2;--red:#d97882}
+body{background:radial-gradient(ellipse at 12% 0%,#e9e2ff 0,transparent 42%),radial-gradient(ellipse at 95% 22%,#dff5ef 0,transparent 38%),#f3f1fa;color:var(--text)}
+#scroll-container{background:transparent}
+.card,.kpi-card,.bottom-nav,.tx-overlay,.modal-card,.form-card{background:rgba(255,255,255,.68)!important;border:1px solid rgba(255,255,255,.86)!important;box-shadow:0 12px 34px rgba(76,65,117,.09),inset 0 1px 0 rgba(255,255,255,.9)!important;backdrop-filter:blur(28px) saturate(165%);-webkit-backdrop-filter:blur(28px) saturate(165%)}
+.app-header{background:rgba(246,244,252,.72);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+input,select,textarea{background:rgba(255,255,255,.78)!important;color:var(--text)!important;border-color:var(--border)!important}
+.hero-card{background:linear-gradient(135deg,rgba(226,218,255,.94),rgba(221,246,239,.92))!important}
+.bottom-nav{background:rgba(255,255,255,.8)!important}.header-actions{display:flex;gap:8px;align-items:center}
+.drag-grip{display:inline-block;color:#8d83ad;font-size:20px;padding:0 8px 0 0;cursor:grab;touch-action:none}
+.u-name{display:flex;align-items:center}.u-actions{display:flex;align-items:center;gap:8px}
+.unaccounted-item{border-radius:10px;padding:10px 8px}.unaccounted-item.dragging{opacity:.4}.unaccounted-item.drag-over{background:rgba(180,165,242,.22)}
+.backup-panel{position:fixed;inset:0;z-index:10000;background:rgba(37,31,57,.28);backdrop-filter:blur(8px);display:none;align-items:flex-end;justify-content:center;padding:14px}
+.backup-panel.open{display:flex}.backup-sheet{width:min(100%,520px);max-height:85vh;overflow:auto;background:rgba(250,249,255,.97);border:1px solid white;border-radius:24px;padding:22px;box-shadow:0 22px 70px rgba(45,35,78,.24);color:#29263b}
+.backup-sheet h2{margin:0 0 6px;font-size:20px}.backup-sheet p{color:#777188;font-size:13px;line-height:1.5}
+.backup-actions{display:flex;gap:10px;margin:16px 0}.backup-actions button,.backup-sheet .restore-btn{border:0;border-radius:12px;padding:12px 14px;font-weight:700;background:#e8e1ff;color:#4b3d80}
+.backup-sheet .restore-btn{background:#dff3ec;color:#286b59}.backup-close{float:right;border:0;background:transparent;font-size:22px;color:#716d83}
+#restore-file{display:none}.backup-preview{font-size:13px;background:#f0eef7;padding:12px;border-radius:12px;white-space:pre-line}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
 </style>
 </head>
 <body>
@@ -511,9 +531,8 @@ input, select, textarea{outline:none;}
     <div class="eyebrow" id="header-eyebrow">Private Ledger</div>
     <h1 id="header-title">Dashboard</h1>
   </div>
-  <button class="tx-button" id="tx-button" onclick="openTransactionsForCurrentPage()" aria-label="Transactions">
-    <span class="tx-icon">🧾</span>
-  </button>
+  <div class="header-actions"><button class="tx-button backup-open" onclick="openBackupPanel()" aria-label="Backup and restore">↥</button>
+  <button class="tx-button" id="tx-button" onclick="openTransactionsForCurrentPage()" aria-label="Transactions"><span class="tx-icon">🧾</span></button></div>
 </div>
 
 <div class="pages-viewport">
@@ -845,6 +864,7 @@ function goToPageIndex(index, opts){
 function showPage(name){
   const idx = pageOrder.indexOf(name);
   if(idx === -1) return;
+  if(pageOrder[currentPageIndex] !== name && !window.__handlingAppPop) history.pushState({networthView:'page',name},'','#'+name);
   goToPageIndex(idx);
 }
 
@@ -1164,38 +1184,34 @@ function deleteUnaccounted(id){
 }
 
 function renderUnaccounted(){
-  const list = document.getElementById('unaccounted-list');
-  list.innerHTML = '';
-
-  if(data.unaccounted.length === 0){
-    list.innerHTML = '<div style="font-size:12px; color:var(--text-faint); padding:6px 0;">No unaccounted income recorded</div>';
-  } else {
-    data.unaccounted.forEach(u => {
-      const row = document.createElement('div');
-      row.className = 'unaccounted-item';
-      row.style.cursor = 'pointer';
-      row.onclick = () => openModal(u.id, 'unaccounted');
-      row.innerHTML = `
-        <span class="u-name">${escapeHtml(u.name)}</span>
-        <span>
-          <span class="u-amt">${formatINR(u.amount)}</span>
-          <button class="item-delete" onclick="event.stopPropagation(); deleteUnaccounted('${u.id}')">✕</button>
-        </span>
-      `;
-      list.appendChild(row);
-    });
-  }
-
-  const total = data.unaccounted.reduce((s, u) => s + Number(u.amount || 0), 0);
-  document.getElementById('unaccounted-total').textContent = formatINR(total);
+ const list=document.getElementById('unaccounted-list');list.innerHTML='';
+ if(!data.unaccounted.length){list.innerHTML='<div style="font-size:12px;color:var(--text-faint);padding:6px 0;">No unaccounted income recorded</div>';}
+ else data.unaccounted.forEach((u,index)=>{
+  const row=document.createElement('div');row.className='unaccounted-item';row.draggable=true;row.dataset.index=index;
+  row.innerHTML=`<span class="u-name"><span class="drag-grip" title="Drag to reorder">⠿</span>${escapeHtml(u.name)}</span><span class="u-actions"><span class="u-amt">${formatINR(u.amount)}</span><button class="item-delete" onclick="event.stopPropagation();deleteUnaccounted('${u.id}')">✕</button></span>`;
+  row.onclick=e=>{if(!e.target.closest('button'))openModal(u.id,'unaccounted')};
+  const grip=row.querySelector('.drag-grip');
+  grip.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();window.__incomeDrag={from:Number(row.dataset.index),to:Number(row.dataset.index)};grip.setPointerCapture(e.pointerId);row.classList.add('dragging')});
+  grip.addEventListener('pointermove',e=>{if(!window.__incomeDrag)return;e.preventDefault();const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('.unaccounted-item');if(target){document.querySelectorAll('.unaccounted-item').forEach(n=>n.classList.remove('drag-over'));target.classList.add('drag-over');window.__incomeDrag.to=Number(target.dataset.index)}});
+  const finishIncomeDrag=()=>{if(!window.__incomeDrag)return;const {from,to}=window.__incomeDrag;window.__incomeDrag=null;document.querySelectorAll('.unaccounted-item').forEach(n=>n.classList.remove('dragging','drag-over'));if(Number.isInteger(from)&&Number.isInteger(to)&&from!==to&&data.unaccounted[from]){const moved=data.unaccounted.splice(from,1)[0];data.unaccounted.splice(to,0,moved);persist();renderUnaccounted()}};
+  grip.addEventListener('pointerup',finishIncomeDrag);grip.addEventListener('pointercancel',finishIncomeDrag);
+  row.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',String(index));row.classList.add('dragging')});
+  row.addEventListener('dragend',()=>row.classList.remove('dragging'));
+  row.addEventListener('dragover',e=>{e.preventDefault();row.classList.add('drag-over')});
+  row.addEventListener('dragleave',()=>row.classList.remove('drag-over'));
+  row.addEventListener('drop',e=>{e.preventDefault();row.classList.remove('drag-over');const from=Number(e.dataTransfer.getData('text/plain')),to=Number(row.dataset.index);if(Number.isInteger(from)&&from!==to&&data.unaccounted[from]){const moved=data.unaccounted.splice(from,1)[0];data.unaccounted.splice(to,0,moved);persist();renderUnaccounted()}});
+  list.appendChild(row);
+ });
+ const total=data.unaccounted.reduce((s,u)=>s+Number(u.amount||0),0);
+ document.getElementById('unaccounted-total').textContent=formatFull(total);
 }
-
 /* ============================================================
    EDIT MODAL
    ============================================================ */
 let modalState = { id: null, category: null, mode: 'add' };
 
 function openModal(id, category){
+  if(!window.__handlingAppPop) history.pushState({networthView:"modal"}, "", "#item");
   let item, dotColor, badgeText, defaultMode;
 
   if(category === 'unaccounted'){
@@ -1230,8 +1246,9 @@ function openModal(id, category){
   document.getElementById('modal-overlay').classList.add('open');
 }
 
-function closeModal(){
+function closeModal(fromPop){
   document.getElementById('modal-overlay').classList.remove('open');
+  if(!fromPop && history.state && history.state.networthView==='modal') history.back();
 }
 
 function handleOverlayClick(event){
@@ -1373,19 +1390,22 @@ function openItemTransactions(){
   const item = getCurrentItem();
   if(!item) return;
   const category = modalState.category;
-  closeModal();
+  closeModal(true);
+  if(history.state && history.state.networthView==='modal') history.replaceState({networthView:'page',name:getActivePageName()},'','#'+getActivePageName());
   openTransactions({ itemId: item.id, itemName: item.name, scope: category === 'liability' ? 'liability' : 'asset' });
 }
 
 function openTransactions(opts){
+  if(!window.__handlingAppPop) history.pushState({networthView:"transactions"}, "", "#transactions");
   txState = Object.assign({ scope: 'all', itemId: null, itemName: null }, opts);
   document.getElementById('tx-overlay').classList.add('open');
   updateTxHeader();
   renderTransactionsList();
 }
 
-function closeTransactions(){
+function closeTransactions(fromPop){
   document.getElementById('tx-overlay').classList.remove('open');
+  if(!fromPop && history.state && history.state.networthView==='transactions') history.back();
 }
 
 function setTxScope(scope){
@@ -1601,7 +1621,8 @@ syncNavHeight();
     }
 
     track.style.transition = '';
-    goToPageIndex(targetIndex);
+    if(targetIndex !== currentPageIndex) showPage(pageOrder[targetIndex]);
+    else goToPageIndex(targetIndex);
     axisLocked = null;
   }
 
@@ -1689,9 +1710,43 @@ function initQuickMode(){
   }
 }
 
+
+/* Offline backup and validated restore */
+function openBackupPanel(){
+ let p=document.getElementById('backup-panel');
+ if(!p){p=document.createElement('div');p.id='backup-panel';p.className='backup-panel';p.innerHTML=`<section class="backup-sheet" role="dialog" aria-modal="true"><button class="backup-close" onclick="closeBackupPanel()">×</button><h2>Backup & restore</h2><p>Your data stays on this device. Export a copy before changing devices or restoring.</p><div class="backup-actions"><button onclick="exportNetWorthBackup()">↓ Export JSON</button><button class="restore-btn" onclick="document.getElementById('restore-file').click()">↑ Restore JSON</button></div><input id="restore-file" type="file" accept=".json,application/json"><div id="backup-preview" class="backup-preview">Export includes assets, liabilities, unaccounted income, transactions and additional stored fields.</div><p>Restore replaces the current dataset. A safety copy is saved in this browser first.</p></section>`;p.addEventListener('click',e=>{if(e.target===p)closeBackupPanel()});document.body.appendChild(p);p.querySelector('#restore-file').addEventListener('change',handleBackupFile)}
+ p.classList.add('open');
+}
+function closeBackupPanel(){const p=document.getElementById('backup-panel');if(p)p.classList.remove('open')}
+function downloadBackup(obj,name){const blob=new Blob([JSON.stringify(obj,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)}
+function exportNetWorthBackup(){downloadBackup({format:'networth-tracker-backup',backupVersion:1,appVersion:'2.0.0',exportedAt:new Date().toISOString(),data:JSON.parse(JSON.stringify(data))},'networth-backup-'+new Date().toISOString().slice(0,10)+'.json');showToast('Backup exported')}
+function handleBackupFile(e){
+ const file=e.target.files&&e.target.files[0];if(!file)return;const reader=new FileReader();
+ reader.onload=()=>{try{
+  const parsed=JSON.parse(reader.result),candidate=parsed&&parsed.data?parsed.data:parsed,keys=['assets','liabilities','unaccounted','transactions'];
+  if(!candidate||typeof candidate!=='object'||keys.some(k=>!Array.isArray(candidate[k])))throw Error('Required tracker data is missing.');
+  const preview=document.getElementById('backup-preview');preview.textContent='Validated backup\n'+(parsed.exportedAt?'Exported: '+parsed.exportedAt+'\n':'')+`Assets: ${candidate.assets.length}\nLiabilities: ${candidate.liabilities.length}\nUnaccounted income: ${candidate.unaccounted.length}\nTransactions: ${candidate.transactions.length}`;
+  let btn=document.getElementById('confirm-restore');if(btn)btn.remove();btn=document.createElement('button');btn.id='confirm-restore';btn.className='restore-btn';btn.textContent='Confirm restore';btn.style.marginTop='12px';preview.after(btn);
+  btn.onclick=()=>{if(!confirm('Replace all current tracker data with this backup?'))return;try{localStorage.setItem(STORAGE_KEY+'_pre_restore_'+Date.now(),JSON.stringify({createdAt:new Date().toISOString(),data:data}));data=JSON.parse(JSON.stringify(candidate));persist();renderAssets();renderLiabilities();renderDashboard();renderUnaccounted();closeBackupPanel();showToast('Backup restored')}catch(err){showToast('Restore failed: '+err.message,true)}};
+ }catch(err){document.getElementById('backup-preview').textContent='Invalid backup: '+err.message;showToast('Invalid backup file',true)}};
+ reader.onerror=()=>showToast('Could not read backup file',true);reader.readAsText(file);e.target.value='';
+}
+
+
+window.addEventListener('popstate',()=>{
+ window.__handlingAppPop=true;
+ const tx=document.getElementById('tx-overlay'),modal=document.getElementById('modal-overlay');
+ if(tx&&tx.classList.contains('open'))closeTransactions(true);
+ else if(modal&&modal.classList.contains('open'))closeModal(true);
+ else {const page=(location.hash||'').slice(1);goToPageIndex(pageOrder.includes(page)?pageOrder.indexOf(page):1)}
+ window.__handlingAppPop=false;
+});
+window.addEventListener('keydown',e=>{if(e.key==='Escape'){const p=document.getElementById('backup-panel');if(p&&p.classList.contains('open'))closeBackupPanel();else if(document.getElementById('tx-overlay').classList.contains('open'))closeTransactions();else if(document.getElementById('modal-overlay').classList.contains('open'))closeModal()}});
+
 /* ============================================================
    INIT
    ============================================================ */
+if(!history.state||!history.state.networthView)history.replaceState({networthView:'page',name:'dashboard'},'','#dashboard');
 renderAssets();
 renderLiabilities();
 renderDashboard();
