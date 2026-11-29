@@ -1,4 +1,4 @@
-const CACHE_NAME = 'networth-tracker-v9';
+const CACHE_NAME = 'networth-tracker-v10';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
